@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneVault Internal Database Viewer</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Roboto Mono', monospace;
+            /* Monospace for "Hacker" feel */
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #4CAF50;
+            /* Hacker Green */
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .controls button {
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .controls button:hover {
+            background: #4CAF50;
+            color: #000;
+        }
+
+        /* Database Simulation Container */
+        .db-container {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .collection-name {
+            background: #252526;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #9cdcfe;
+            border-bottom: 1px solid #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #252526;
+            color: #cccccc;
+            text-align: left;
+            padding: 10px 15px;
+            font-weight: 600;
+            border-bottom: 1px solid #333;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #2a2a2a;
+            vertical-align: top;
+            color: #ce9178;
+            /* Value Color */
+        }
+
+        tr:hover {
+            background-color: #2a2d2e;
+        }
+
+        /* Formatting specific columns */
+        .col-key {
+            color: #9cdcfe;
+        }
+
+        .col-string {
+            color: #ce9178;
+        }
+
+        .ciphertext {
+            color: #dcdcaa;
+            /* Distinct color for cypher text */
+            word-break: break-all;
+            max-width: 400px;
+            opacity: 0.8;
+            font-size: 12px;
+        }
+
+        .encrypted-badge {
+            display: inline-block;
+            background: #dcdcaa;
+            color: #000;
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 2px;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .highlight-row {
+            background-color: #37373d !important;
+            border: 1px solid #4CAF50;
+        }
+
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>Admin Database Viewer</h1>
+            <div style="font-size: 12px; color: #666; margin-top: 5px;">CONNECTED TO: LOC:3000 // DATA/DB.JSON</div>
+        </div>
+        <div class="controls">
+            <button onclick="fetchData()">🔄 REFRESH DATA</button>
+        </div>
+    </header>
+
+    <div class="db-container">
+        <div class="collection-name">📂 Collection: usage_vault_items</div>
+        <div id="table-wrapper">
+            <!-- Data Injected Here -->
+            <div class="empty-state">Connecting to Secure Database...</div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            const wrapper = document.getElementById('table-wrapper');
+            wrapper.innerHTML = '<div class="empty-state">Fetching encrypted shards...</div>';
+
+            try {
+                const res = await fetch('http://localhost:3000/admin/db-dump');
+                const db = await res.json();
+                const vault = db.vault || [];
+
+                if (vault.length === 0) {
+                    wrapper.innerHTML = '<div class="empty-state">Database is empty. Create an item in the dashboard to see it here.</div>';
+                    return;
+                }
+
+                // Build Table
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>_id</th>
+                                <th>site</th>
+                                <th>username</th>
+                                <th>encrypted_password (CIPHERTEXT)</th>
+                                <th>iv</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                vault.forEach(item => {
+                    // Highlight the most recent item
+                    html += `
+                        <tr>
+                            <td class="col-string" style="color: #569cd6">${item.id.substring(0, 8)}...</td>
+                            <td class="col-string">${escapeHtml(item.site)}</td>
+                            <td class="col-string">${escapeHtml(item.username)}</td>
+                            <td class="ciphertext">
+                                <span class="encrypted-badge">AES-256</span>${item.encrypted_password}
+                            </td>
+                            <td class="ciphertext" style="color: #9cdcfe">${item.iv}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                wrapper.innerHTML = html;
+
+            } catch (e) {
+                console.error(e);
+                wrapper.innerHTML = `<div class="empty-state" style="color: #f48771">Connection Failed: Server not running or blocked.<br>Ensure 'npm start' is running.</div>`;
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Auto Load
+        fetchData();
+    </script>
+</body>
+
+</html>

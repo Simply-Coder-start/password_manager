@@ -1,0 +1,105 @@
+{
+  "users": [
+    {
+      "id": "u_1768118665714",
+      "email": "user@gmail.com",
+      "googleId": "g_1768118665714",
+      "passwordHash": null,
+      "emailVerified": true,
+      "twoFactorEnabled": false
+    },
+    {
+      "id": "u_1768120057091",
+      "email": "patavi1045@feanzier.com",
+      "passwordHash": "$2a$10$ZNN0dibxrCwtDiHkHz6ToOmer4INSBv1B33Tfz.7hYAEUWUujlOoK",
+      "emailVerified": false,
+      "twoFactorEnabled": false,
+      "createdAt": "2026-01-11T08:27:37.091Z"
+    },
+    {
+      "id": "u_1768121909823",
+      "email": "admin@onevault.com",
+      "passwordHash": "$2a$10$U7HsYlUaNSjwAxv/RCMav.XeiLWQUUqFygl2P8fSKlkNqS/A.Cu7C",
+      "emailVerified": false,
+      "twoFactorEnabled": false,
+      "createdAt": "2026-01-11T08:58:29.824Z"
+    },
+    {
+      "id": "u_1768122130075",
+      "email": "chatgptgouser778@gmail.com",
+      "passwordHash": null,
+      "googleId": "108690650672690002081",
+      "name": "Chatgpt Go user",
+      "picture": "https://lh3.googleusercontent.com/a/ACg8ocJITgB1wR3UFtB_E95I4zjB33IbdfSDcZWyF7cEsZBKLQ9oloA=s96-c",
+      "emailVerified": true,
+      "twoFactorEnabled": false,
+      "createdAt": "2026-01-11T09:02:10.076Z"
+    },
+    {
+      "id": "u_1768122774466",
+      "email": "test99@example.com",
+      "passwordHash": "$2a$10$mwgo8x0cuc/g6aHPgBGm8u5Q5V6tSW.PJ14GgQ.GGrZMcATtul44q",
+      "emailVerified": false,
+      "twoFactorEnabled": false,
+      "createdAt": "2026-01-11T09:12:54.467Z"
+    }
+  ],
+  "vault": [
+    {
+      "id": "f5ebc684-631e-4673-924a-5ab181c0ae9e",
+      "user_id": "u_123",
+      "site": "https://bankung.com",
+      "username": "uernaem.com",
+      "encrypted_password": "fd466bc66a9c4bdc351b98d85a519953ff2044",
+      "iv": "3cf7b32e5595eefd5f9e32fc3a688323",
+      "auth_tag": "2e584818a741dfd676be5a7829217795",
+      "notes": "",
+      "is_favorite": false,
+      "strength": "strong",
+      "created_at": "2026-01-11T10:43:56.415Z",
+      "updated_at": "2026-01-11T10:43:56.419Z"
+    },
+    {
+      "id": "ce668843-e3af-4653-9ff8-0c5e1ead6495",
+      "user_id": "u_123",
+      "site": "https://banking.cheree.com",
+      "username": "hess.com",
+      "encrypted_password": "a6f032e7c7b0d7fa9222af6fa6c645047a2045",
+      "iv": "8922ef45efbba9a3b1086ba1a51f399c",
+      "auth_tag": "a974c0a550f8eb8e7aa8b85ca9cd5697",
+      "notes": "",
+      "is_favorite": false,
+      "strength": "strong",
+      "created_at": "2026-01-11T10:40:13.019Z",
+      "updated_at": "2026-01-11T10:40:13.034Z"
+    },
+    {
+      "id": "032dce2a-6067-44ca-8798-182c565a0e67",
+      "user_id": "u_123",
+      "site": "https://banking.chass.com",
+      "username": "usernamervalid.com",
+      "encrypted_password": "6e3b6a4eed04dc87d813d7bceb61fcfbbd8da0",
+      "iv": "33a30a6d9f4c1ecaae285b308a0164b2",
+      "auth_tag": "1eeb44247c1b8ec46a45f09d32c880af",
+      "notes": "",
+      "is_favorite": false,
+      "strength": "strong",
+      "created_at": "2026-01-11T10:29:52.409Z",
+      "updated_at": "2026-01-11T10:29:52.409Z"
+    },
+    {
+      "id": "076c0241-8dd8-485a-9dfd-f0ba640060fb",
+      "user_id": "u_123",
+      "site": "https://banking.example.com",
+      "username": "demo_user@email.com",
+      "encrypted_password": "c29313f8ca2e23546d83d6115a768b814a1996",
+      "iv": "05226dab825356ff8659789dce54a257",
+      "auth_tag": "e198fd38f3f438a5afe705e4f43b2341",
+      "notes": "",
+      "is_favorite": false,
+      "strength": "strong",
+      "created_at": "2026-01-11T10:08:04.827Z",
+      "updated_at": "2026-01-11T10:08:04.828Z"
+    }
+  ]
+}

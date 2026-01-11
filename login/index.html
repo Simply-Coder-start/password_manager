@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 1 Login</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins&display=swap"
+        rel="stylesheet">
+
+    <!-- Login Styles -->
+    <link rel="stylesheet" href="assets/css/login.css">
+
+    <!-- Tailwind Config to match specific font names from Figma/React code -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'Inter:Semi_Bold': ['Inter', 'sans-serif'],
+                        'Inter:Regular': ['Inter', 'sans-serif'],
+                        'Inter:Medium': ['Inter', 'sans-serif'],
+                        'Poppins:Regular': ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            purple: '#6552f1',
+                            dark: '#1e293b',
+                            text: '#334155',
+                            border: '#e2e8f0'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensuring full height for the container to work like 'size-full' */
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            overflow: auto;
+            /* Allow scrolling for the fixed pixel layout */
+            background-color: white;
+        }
+
+        /* Custom Input Styles to Match Design Lines */
+        .design-input {
+            appearance: none;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #cbd5e1;
+            /* Lighter, neutral border */
+            width: 423px;
+            padding: 8px 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            color: #1e293b;
+            /* Neutral dark text */
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .design-input:focus {
+            border-bottom-color: #6552f1;
+        }
+
+        .design-input::placeholder {
+            opacity: 0;
+            /* Hide placeholder but keep functionality */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Load dependencies first -->
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/mfa-types.js"></script>
+    <script src="../assets/js/mfa-logic.js"></script>
+    <!-- Login Logic loads last with defer to ensure DOM is ready -->
+    <script src="assets/js/login-logic.js" defer></script>
+
+    <!-- Main Component -->
+    <div id="main-auth-container" class="bg-white relative w-full h-full min-w-[1440px] min-h-[1125px]"
+        data-name="Phase1_Login">
+
+        <!-- Background Shadow/Shape -->
+        <div class="absolute h-[784px] left-[66px] top-[120px] w-[1253px]">
+            <div class="absolute inset-[-17.22%_-15.96%_-25.51%_-10.77%]">
+                <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none"
+                    viewBox="0 0 1588 1119">
+                    <g filter="url(#filter0_dd_1_93)" id="Rectangle 1">
+                        <path d="M135 135H1388V919H135V135Z" fill="white" />
+                    </g>
+                    <defs>
+                        <filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" height="1119"
+                            id="filter0_dd_1_93" width="1588" x="0" y="0">
+                            <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                            <feColorMatrix in="SourceAlpha" result="hardAlpha" type="matrix"
+                                values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
+                            <feOffset dx="100" dy="100" />
+                            <feGaussianBlur stdDeviation="50" />
+                            <feComposite in2="hardAlpha" operator="out" />
+                            <feColorMatrix type="matrix"
+                                values="0 0 0 0 0.564423 0 0 0 0 0.483559 0 0 0 0 0.483559 0 0 0 0.25 0" />
+                            <feBlend in2="BackgroundImageFix" mode="normal" result="effect1_dropShadow_1_93" />
+                            <feColorMatrix in="SourceAlpha" result="hardAlpha" type="matrix"
+                                values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
+                            <feOffset dx="-35" dy="-35" />
+                            <feGaussianBlur stdDeviation="50" />
+                            <feComposite in2="hardAlpha" operator="out" />
+                            <feColorMatrix type="matrix"
+                                values="0 0 0 0 0.402885 0 0 0 0 0.373056 0 0 0 0 0.373056 0 0 0 0.25 0" />
+                            <feBlend in2="effect1_dropShadow_1_93" mode="normal" result="effect2_dropShadow_1_93" />
+                            <feBlend in="SourceGraphic" in2="effect2_dropShadow_1_93" mode="normal" result="shape" />
+                        </filter>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Welcome Text -->
+        <p id="welcome-text"
+            class="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold h-[83px] leading-[normal] left-[162px] not-italic text-[45px] text-brand-dark top-[302px] w-[474px]">
+            Welcome to Onevault</p>
+
+        <!-- Image Container -->
+        <div class="absolute h-[296px] left-[129px] top-[467px] w-[497px]"
+            data-name="Gemini_Generated_Image_jim985jim985jim9 1">
+            <img alt=""
+                class="absolute inset-0 max-w-none object-[50%_50%] object-cover pointer-events-none size-full w-full h-full"
+                src="https://placehold.co/497x296?text=Onevault+Illustration" />
+        </div>
+
+        <!-- Login Card Background -->
+        <div
+            class="absolute bg-white h-[587px] left-[715px] rounded-[16px] shadow-[-35px_-35px_100px_10px_rgba(177,172,172,0.15),35px_35px_100px_10px_rgba(170,170,170,0.15)] top-[197px] w-[521px]">
+        </div>
+
+        <!-- Master Login Title -->
+        <p id="auth-title"
+            class="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold h-[70px] leading-[normal] left-[837px] not-italic text-[45px] text-brand-dark top-[283px] tracking-[2.25px] w-[322px]">
+            Master login</p>
+
+        <!-- Subtitle Text -->
+        <p id="auth-subtitle"
+            class="absolute font-['Inter:Regular',sans-serif] font-normal h-[40px] leading-[normal] left-[136px] not-italic text-[20px] text-brand-text top-[390px] w-[420px]">
+            Access your secure password vault and manage your credentials safely.</p>
+
+        <!-- Back Link -->
+        <a href="../index.html"
+            class="absolute font-['Inter:Semi_Bold',sans-serif] font-semibold h-[45px] leading-[normal] left-[153px] not-italic text-brand-purple text-[20px] top-[175px] tracking-[1px] w-[292px] no-underline hover:opacity-80 transition-opacity">
+            Back To Homescreen</a>
+
+        <!-- Back Arrow -->
+        <div class="absolute flex h-0 items-center justify-center left-[122px] top-[187px] w-[22px]">
+            <div class="flex-none rotate-[180deg]">
+                <div class="h-0 relative w-[22px]">
+                    <div class="absolute inset-[-7.36px_-4.55%_-7.36px_0]">
+                        <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none"
+                            viewBox="0 0 23 14.7279">
+                            <path d="M22 7.36396H1M1 7.36396L7.36396 13.7279M1 7.36396L7.36396 1" stroke="#black"
+                                id="Arrow 1" stroke-width="2" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wrapper: Globe Icon (Email) -->
+        <div class="size-[24px] w-[24px] h-[24px] absolute left-[760px] top-[389px] pointer-events-none opacity-60">
+            <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 24 24">
+                <g id="Globe / undefined">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20ZM11 7H13V15H11V7ZM11 17H13V19H11V17Z"
+                        fill="#334155" id="Vector" />
+                </g>
+            </svg>
+        </div>
+
+        <!-- INPUT 1: Email -->
+        <div class="absolute left-[795px] top-[385px]">
+            <input type="email" id="email-input" class="design-input pl-8" placeholder=" " value="admin@onevault.com" />
+            <label for="email-input"
+                class="absolute left-0 -top-6 font-['Inter:Medium',sans-serif] font-medium text-[16px] text-slate-500 opacity-80 tracking-[1.2px]">Email</label>
+        </div>
+
+        <!-- INPUT 2: Password -->
+        <div class="absolute left-[795px] top-[443px]">
+            <!-- Frame: Lock Icon (Visual) -->
+            <div class="size-[24px] w-[24px] h-[24px] absolute -left-[32px] top-[2px] pointer-events-none opacity-60">
+                <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 24 24">
+                    <g id="Frame">
+                        <path
+                            d="M18 8H17V6C17 3.24 14.76 1 12 1C9.24 1 7 3.24 7 6V8H6C4.9 8 4 8.9 4 10V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V10C20 8.9 19.1 8 18 8ZM12 17C10.9 17 10 16.1 10 15C10 13.9 10.9 13 12 13C13.1 13 14 13.9 14 15C14 16.1 13.1 17 12 17ZM15 8H9V6C9 4.34 10.34 3 12 3C13.66 3 15 4.34 15 6V8Z"
+                            fill="#334155" id="Vector" />
+                    </g>
+                </svg>
+            </div>
+            <input type="password" id="password-input" class="design-input pl-8" placeholder=" " />
+            <label for="password-input"
+                class="absolute left-0 -top-6 font-['Inter:Medium',sans-serif] font-medium text-[16px] text-slate-500 opacity-80 tracking-[1.2px]">Password</label>
+        </div>
+
+        <!-- Remember Me Checkbox (Invisible over the icon) -->
+        <input type="checkbox" id="remember-me"
+            class="absolute h-[18px] left-[765px] top-[494px] w-[17px] opacity-0 cursor-pointer z-10">
+
+        <!-- Remember Me / Forgot Password -->
+        <p
+            class="absolute font-['Inter:Medium',sans-serif] font-medium h-[26px] leading-[normal] left-[786px] not-italic text-brand-purple text-[14px] top-[494px] tracking-[0.5px] w-[161px]">
+            Remember Me</p>
+        <div id="forgot-link"
+            class="absolute font-['Inter:Medium',sans-serif] font-medium h-[26px] leading-[normal] left-[1020px] not-italic opacity-80 text-slate-500 text-[14px] top-[494px] tracking-[0.5px] w-[176px] cursor-pointer hover:text-brand-purple transition-colors text-right">
+            <p class="mb-0">Forgot Password?</p>
+        </div>
+
+        <!-- Checkbox Icon (Visible) -->
+        <div class="absolute h-[18px] left-[765px] top-[494px] w-[17px] opacity-80" data-name="Frame">
+            <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 17 18">
+                <g id="Frame">
+                    <path
+                        d="M15 2H2C0.9 2 0 2.9 0 4V14C0 15.1 0.9 16 2 16H15C16.1 16 17 15.1 17 14V4C17 2.9 16.1 2 15 2ZM6 12L2 8L3.41 6.59L6 9.17L13.59 1.59L15 3L6 12Z"
+                        fill="#334155" id="Vector" />
+                </g>
+            </svg>
+        </div>
+
+        <!-- Authenticate Button (Polished) -->
+        <div id="auth-btn"
+            class="absolute bg-brand-purple content-stretch flex justify-center gap-[12px] h-[52px] items-center left-[837px] px-[24px] py-[14px] rounded-[12px] shadow-lg shadow-indigo-500/30 top-[563px] w-[260px] cursor-pointer hover:bg-[#5340d6] transition-all transform active:scale-95">
+            <div class="size-[20px] w-[20px] h-[20px] relative shrink-0">
+                <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 24 24">
+                    <g id="Frame">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z"
+                            fill="white" id="Vector" />
+                    </g>
+                </svg>
+            </div>
+            <p id="auth-btn-text"
+                class="font-['Inter:Medium',sans-serif] font-medium leading-[normal] not-italic relative shrink-0 text-[18px] text-white text-nowrap tracking-[1px]">
+                Authenticate</p>
+        </div>
+
+        <!-- New User (Refined) -->
+        <p
+            class="absolute font-['Inter:Medium',sans-serif] font-medium h-[31px] leading-[normal] left-[837px] w-[260px] text-center not-italic text-slate-400 text-[14px] top-[635px] tracking-[0.5px]">
+            <span id="auth-mode-text">New here? </span>
+            <span id="auth-mode-action" class="text-brand-purple cursor-pointer hover:underline font-semibold">Create an
+                account</span>
+        </p>
+
+        <!-- Google Login (Polished) -->
+        <div id="google-btn"
+            class="absolute bg-white flex items-center justify-center gap-[12px] h-[48px] left-[825px] px-[24px] rounded-[12px] border border-slate-200 shadow-sm top-[682px] w-[284px] cursor-pointer hover:bg-slate-50 hover:border-slate-300 transition-all">
+            <div class="relative size-[24px] w-[24px] h-[24px]">
+                <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 32 32">
+                    <g clip-path="url(#clip0_1_61)" id="search 1">
+                        <path
+                            d="M30.0016 13.5996H28.8003V13.5999H16.0003V18.3999H24.0883C22.9069 21.7346 19.7216 24 16.0003 24C11.5816 24 8.00031 20.4187 8.00031 16C8.00031 11.5813 11.5816 8 16.0003 8C17.9896 8 19.7949 8.73062 21.1963 9.93462L24.5803 6.55062C22.3136 4.43462 19.3083 3.2 16.0003 3.2C8.92831 3.2 3.20031 8.928 3.20031 16C3.20031 23.072 8.92831 28.8 16.0003 28.8C23.0723 28.8 28.8003 23.072 28.8003 16C28.8003 15.184 28.7189 14.38 28.5669 13.5996H30.0016Z"
+                            fill="#FFC107" />
+                        <path
+                            d="M4.24969 9.87329L9.07609 13.4133C10.2868 10.2586 13.3533 8 16.9333 8C18.9227 8 20.728 8.73062 22.1293 9.93462L25.5133 6.55062C23.2467 4.43462 20.2413 3.2 16.9333 3.2C11.4587 3.2 6.64269 5.86129 4.24969 9.87329Z"
+                            fill="#FF3D00" />
+                        <path
+                            d="M16.9333 28.8C20.1493 28.8 23.0733 27.632 25.32 25.688L20.8413 21.8213C19.7347 22.5693 18.3973 22.9826 16.9333 22.9826C13.2787 22.9826 10.148 20.804 8.92269 17.5746L4.17469 21.2466C6.54536 25.5906 11.396 28.8 16.9333 28.8Z"
+                            fill="#4CAF50" />
+                        <path
+                            d="M29.7332 13.5999H16.9332V18.3999H25.0212C24.4679 19.9613 23.3372 21.2546 21.7745 21.8212L21.7732 21.82L26.2519 25.6867C26.0465 25.8773 29.7332 23.1466 29.7332 16C29.7332 15.184 29.6519 14.38 29.4999 13.5999H29.7332Z"
+                            fill="#1976D2" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_1_61">
+                            <rect fill="white" height="32" width="32" />
+                        </clipPath>
+                    </defs>
+                </svg>
+            </div>
+            <p class="font-['Inter'] font-medium text-[#334155] text-[15px] pt-0.5">
+                Continue with Google
+            </p>
+        </div>
+    </div>
+
+    <!-- Abstract Blobs -->
+    <div class="absolute h-[1125px] left-[683px] top-[-72px] w-[1169px] pointer-events-none">
+        <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 1169 1125">
+            <g id="Ellipse 1">
+                <ellipse cx="584.5" cy="562.5" fill="#2243FD" rx="584.5" ry="562.5"
+                    style="mix-blend-mode: color-burn" />
+            </g>
+        </svg>
+    </div>
+    <div class="absolute h-[826px] left-[837px] top-[78px] w-[861px] pointer-events-none">
+        <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 861 826">
+            <g id="Ellipse 2">
+                <ellipse cx="430.5" cy="413" fill="#D9D9D9" rx="430.5" ry="413" style="mix-blend-mode: overlay" />
+            </g>
+        </svg>
+    </div>
+    <div class="absolute h-[315px] left-[-54px] top-[763px] w-[327px] pointer-events-none">
+        <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 327 315">
+            <g id="Ellipse 3">
+                <ellipse cx="163.5" cy="157.5" fill="#59D643" rx="163.5" ry="157.5"
+                    style="mix-blend-mode: color-burn" />
+            </g>
+        </svg>
+    </div>
+    <div class="absolute h-[245px] left-[-14px] top-[804px] w-[244px] pointer-events-none">
+        <svg class="block size-full w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 244 245">
+            <g id="Ellipse 4">
+                <path
+                    d="M122 245C189.384 245 244 190.155 244 122.5C244 54.8451 189.384 0 122 0C54.6162 0 0 54.8451 0 122.5C0 190.155 54.6162 245 122 245Z"
+                    fill="#75A075" style="mix-blend-mode: color-burn" />
+            </g>
+        </svg>
+    </div>
+
+</body>
+
+</html>

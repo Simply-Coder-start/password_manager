@@ -1,0 +1,32 @@
+/* Login Page Styles */
+/* This file contains all login-specific CSS */
+
+:root {
+    --brand-purple: #6552f1;
+    --brand-dark: #1e293b;
+    --brand-text: #334155;
+    --brand-border: #e2e8f0;
+}
+
+/* Login form styles */
+.login-form-group {
+    margin-bottom: 1rem;
+}
+
+.login-form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--brand-text);
+}
+
+/* Smooth transitions for login interactions */
+.login-transition {
+    transition: all 0.3s ease;
+}
+
+/* Loading state for auth button */
+.auth-loading {
+    opacity: 0.7;
+    pointer-events: none;
+}

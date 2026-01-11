@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onevault Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@500&display=swap"
+    rel="stylesheet" />
+  <link href="assets/css/shared.css" rel="stylesheet" />
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js" defer></script>
+  <style>
+    /* Dashboard Specific Styles */
+    .greeting {
+      margin-bottom: 32px;
+    }
+
+    .greeting h1 {
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    /* Metrics Grid */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 30px;
+      box-shadow: var(--card-shadow);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      align-items: flex-start;
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-icon div {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .card-icon .purple {
+      background: linear-gradient(180deg, #E8F0FE 0%, #F5F7FF 100%);
+      color: #5932EA;
+    }
+
+    /* Using lighter backgrounds for icons */
+    .card-icon .green {
+      background: #E0F9F0;
+      color: #3CC555;
+    }
+
+    .card-icon .red {
+      background: #FFEEEE;
+      color: #DF3134;
+    }
+
+    .card-icon .olive {
+      background: #F0F5ED;
+      color: #63855D;
+    }
+
+    /* Override icon colors inside strict circles if needed, but design implies svg color matches text or white. 
+       Adjusting based on "onevault-icon" usage which has hardcoded colors in HTML.
+       Actually, the HTML says <div class="purple"><icon color="white">...</div>
+       So the backgrounds should likely be solid colors if icons are white.
+    */
+    .card-icon .purple {
+      background: #DAF0FF;
+    }
+
+    .card-icon .green {
+      background: #D3FFE7;
+    }
+
+    .card-icon .red {
+      background: #FFD9D9;
+    }
+
+    .card-icon .olive {
+      background: #E6EFD8;
+    }
+
+    /* Wait, the HTML has <onevault-icon color="white">. So backgrounds must be the dark variant?
+       But standard design is usually light bg + colored icon OR solid bg + white icon.
+       Let's assume the HTML classes "purple", "green" imply the BACKGROUND color since icon is white.
+    */
+    .card-icon .purple {
+      background: #5932EA;
+      box-shadow: 0 4px 10px rgba(89, 50, 234, 0.3);
+    }
+
+    .card-icon .green {
+      background: #3CC555;
+      box-shadow: 0 4px 10px rgba(60, 197, 85, 0.3);
+    }
+
+    .card-icon .red {
+      background: #DF3134;
+      box-shadow: 0 4px 10px rgba(223, 49, 52, 0.3);
+    }
+
+    .card-icon .olive {
+      background: #63855D;
+      box-shadow: 0 4px 10px rgba(99, 133, 93, 0.3);
+    }
+
+
+    .card-title {
+      color: #ACACAC;
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .card-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      margin-top: 4px;
+    }
+
+    .card-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      right: 30px;
+      top: 30px;
+      /* Or bottom? Design usually puts stats pills either top right or bottom aligned. 
+         Let's stick to simple layout. */
+
+      /* Actually, looking at common dashboards, this might be a "trend" pill */
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: #E8F0FE;
+      color: #457BE6;
+    }
+
+    .card-pill.green {
+      background: #E0F9F0;
+      color: #00B087;
+    }
+
+    .card-pill.red {
+      background: #FFC5C5;
+      color: #DF0404;
+    }
+
+    .card-pill.olive {
+      background: #F0F5ED;
+      color: #63855D;
+    }
+
+
+    /* Table */
+    .columns {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 0.5fr;
+      /* Matches row content */
+      padding: 0 24px 12px;
+      border-bottom: 1px solid #EEEEEE;
+      color: #B5B7C0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 0.5fr;
+      padding: 16px 24px;
+      align-items: center;
+      border-bottom: 1px solid #EEEEEE;
+      transition: background 0.2s;
+    }
+
+    .row:hover {
+      background: #F9FAFB;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .site {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .site-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #eee;
+      /* Placeholder for site favicon */
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B5B7C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'%3E%3C/circle%3E%3Ccircle cx='19' cy='12' r='1'%3E%3C/circle%3E%3Ccircle cx='5' cy='12' r='1'%3E%3C/circle%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <onevault-layout active-page="dashboard">
+    <div class="topbar">
+      <div class="search">
+        <onevault-icon name="search" size="20" color="#7E7E7E"></onevault-icon>
+        <input type="text" placeholder="Search" aria-label="Search" id="global-search" />
+      </div>
+    </div>
+
+    <section class="greeting">
+      <h1>Hello <span id="user-name">User</span> 👋🏼</h1>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="metrics">
+      <div class="card">
+        <div class="card-icon">
+          <div class="purple"><onevault-icon name="lock" color="white" size="40"></onevault-icon></div>
+        </div>
+        <div>
+          <div class="card-title">Total Credentials</div>
+          <div class="card-value" style="color:#6546ED" id="total-count">0</div>
+        </div>
+        <div class="card-pill">Stored items</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <div class="green"><onevault-icon name="shield-check" color="white" size="40"></onevault-icon></div>
+        </div>
+        <div>
+          <div class="card-title">Strong Passwords</div>
+          <div class="card-value" style="color:#3CC555" id="strong-count">0</div>
+        </div>
+        <div class="card-pill green">Secure</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <div class="red"><onevault-icon name="shield-alert" color="white" size="40"></onevault-icon></div>
+        </div>
+        <div>
+          <div class="card-title">Weak Passwords</div>
+          <div class="card-value" style="color:#DF3134" id="weak-count">0</div>
+        </div>
+        <div class="card-pill red">Needs Action</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <div class="olive"><onevault-icon name="clock" color="white" size="40"></onevault-icon></div>
+        </div>
+        <div>
+          <div class="card-title">Recently Updated</div>
+          <div class="card-value" style="color:#63855D" id="recent-count">0</div>
+        </div>
+        <div class="card-pill olive">This Week</div>
+      </div>
+    </section>
+
+    <!-- Recent Items Panel -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Recent Activity</div>
+          <div class="panel-subtitle">Latest updated credentials</div>
+        </div>
+      </div>
+
+      <div class="columns">
+        <div>Website</div>
+        <div>Username</div>
+        <div>Updated</div>
+        <div>Strength</div>
+        <div style="text-align:right">Action</div>
+      </div>
+
+      <div id="recent-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </onevault-layout>
+
+  <script>
+    // Dashboard Logic
+    document.addEventListener('DOMContentLoaded', async () => {
+      // App.init() runs automatically via app.js
+      if (!OneVaultApp.state.user) return; // Wait for app init or redirect
+
+      document.getElementById('user-name').textContent = OneVaultApp.state.user.profile.first_name;
+
+      // Fetch Data
+      const items = await OneVaultAPI.getVaultItems(OneVaultApp.state.token);
+
+      // Calcs
+      const total = items.length;
+      const strong = items.filter(i => i.strength === 'strong').length;
+      const weak = items.filter(i => i.strength === 'weak').length;
+
+      // Recent (last 7 days)
+      const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
+      const recent = items.filter(i => (Date.now() - new Date(i.updated).getTime()) < ONE_WEEK);
+
+      // Update UI
+      document.getElementById('total-count').textContent = total;
+      document.getElementById('strong-count').textContent = strong;
+      document.getElementById('weak-count').textContent = weak;
+      document.getElementById('recent-count').textContent = recent.length;
+
+      // Render List
+      const listEl = document.getElementById('recent-list');
+      listEl.innerHTML = '';
+
+      recent.slice(0, 5).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `
+                <div class="site"><div class="site-icon"></div><span>${item.site}</span></div>
+                <div>${item.username}</div>
+                <div>${new Date(item.updated).toLocaleDateString()}</div>
+                <div><span class="badge ${item.strength || 'weak'}">${(item.strength || 'weak').toUpperCase()}</span></div>
+                <div class="actions"><div class="dot"></div></div>
+             `;
+        listEl.appendChild(row);
+      });
+
+      // Search Redirect
+      document.getElementById('global-search').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          window.location.href = `vault.html?q=${encodeURIComponent(e.target.value)}`;
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

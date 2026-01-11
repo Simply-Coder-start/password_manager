@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onevault – Vault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@500&display=swap"
+    rel="stylesheet" />
+  <link href="assets/css/shared.css" rel="stylesheet" />
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js" defer></script>
+  <style>
+    .columns,
+    .row {
+      display: grid;
+      grid-template-columns: 24% 26% 18% 11% 12% 9%;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .columns {
+      padding: 12px 0;
+      color: var(--text-muted);
+    }
+
+    .site {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #ddd;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .password-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .masked {
+      font-family: "SF UI Display", monospace;
+      letter-spacing: 2px;
+    }
+
+    .reveal-btn {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .reveal-btn:hover {
+      color: var(--brand-purple);
+    }
+
+    .copy-btn {
+      cursor: pointer;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .row:hover .copy-btn {
+      opacity: 1;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .action-icon {
+      cursor: pointer;
+      opacity: 0.6;
+      transition: 0.2s;
+    }
+
+    .action-icon:hover {
+      opacity: 1;
+      color: var(--brand-purple);
+    }
+  </style>
+</head>
+
+<body>
+  <onevault-layout active-page="vault">
+    <div class="topbar">
+      <div class="search">
+        <onevault-icon name="search" size="20" color="#7E7E7E"></onevault-icon>
+        <input type="text" placeholder="Search Vault..." id="vault-search" />
+      </div>
+    </div>
+
+    <section class="greeting">
+      <h1>Vault</h1>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Saved Credentials</div>
+          <div class="panel-subtitle">Manage your stored logins securely</div>
+        </div>
+        <div class="panel-tools">
+          <button class="btn-primary" id="btn-add" style="display:flex;align-items:center;gap:8px;border-radius:70px;">
+            <onevault-icon name="plus" color="white" size="20"></onevault-icon>
+            Add Credential
+          </button>
+        </div>
+      </div>
+
+      <div class="columns">
+        <div>Website</div>
+        <div>Username / Email</div>
+        <div>Last Updated</div>
+        <div>Strength</div>
+        <div>Password</div>
+        <div style="text-align:right">Actions</div>
+      </div>
+
+      <div id="vault-list">
+        <!-- Rendered Items -->
+      </div>
+    </section>
+  </onevault-layout>
+
+  <!-- CRUD Modal -->
+  <div class="modal-overlay" id="crud-modal">
+    <div class="modal">
+      <h2 id="modal-title">Add Credential</h2>
+      <input type="hidden" id="entry-id">
+
+      <div class="form-group">
+        <label>Website / Service</label>
+        <input type="text" id="site-inp" placeholder="e.g. google.com">
+      </div>
+
+      <div class="form-group">
+        <label>Username / Email</label>
+        <input type="text" id="user-inp" placeholder="user@example.com">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div style="position:relative">
+          <input type="text" id="pass-inp" placeholder="Secure Password">
+          <button id="modal-gen"
+            style="position:absolute;right:8px;top:8px;font-size:12px;background:none;border:none;color:var(--brand-purple);cursor:pointer;">Generate</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Strength Assessment</label>
+        <select id="strength-inp" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;">
+          <option value="weak">Weak</option>
+          <option value="strong">Strong</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btn-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-save">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/use-clipboard.js" defer></script>
+  <script src="assets/js/vault-logic.js" defer></script>
+</body>
+
+</html>

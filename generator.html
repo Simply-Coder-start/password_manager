@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onevault Generator</title>
+  <link href="assets/css/shared.css" rel="stylesheet" />
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/components.js" defer></script>
+  <script src="assets/js/generator.types.ts" defer></script>
+  <script src="assets/js/generator-engine.js" defer></script>
+  <script src="assets/js/generator-history.js" defer></script>
+  <script src="assets/js/generator-logic.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <style>
+    /* Reset & Base */
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: #F8FAFC;
+      /* Softer background to match design */
+      color: #334155;
+    }
+
+    /* Layout Overrides */
+    onevault-layout {
+      display: block;
+      height: 100vh;
+      background: #F8FAFC;
+    }
+
+    /* Card Container */
+    .generator-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      margin: 40px auto;
+      border: 1px solid #E2E8F0;
+    }
+
+    /* Segmented Toggle */
+    .segmented-control {
+      display: flex;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 32px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748B;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .segment-btn.active {
+      background: white;
+      color: #0F172A;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Output Area */
+    .output-container {
+      position: relative;
+      margin-bottom: 32px;
+    }
+
+    .output-box {
+      display: flex;
+      align-items: stretch;
+      background: white;
+      border: 2px solid #E6EFFD;
+      /* Soft base border */
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: border-color 0.2s;
+    }
+
+    .output-box:hover,
+    .output-box:focus-within {
+      border-color: #99F6E4;
+      /* Soft teal outline */
+      box-shadow: 0 0 0 4px rgba(204, 251, 241, 0.5);
+      /* Ring effect */
+    }
+
+    .password-value {
+      flex: 1;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 24px;
+      letter-spacing: 0.5px;
+      color: #1E293B;
+      display: flex;
+      flex-wrap: wrap;
+      /* Fix: Allow spans to wrap */
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      word-break: break-all;
+      min-height: 88px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #F1F5F9;
+      width: 48px;
+    }
+
+    .action-btn {
+
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+      border: none;
+      cursor: pointer;
+      color: #64748B;
+      transition: all 0.2s;
+      padding: 0;
+    }
+
+    .action-btn:first-child {
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .action-btn:hover {
+      background: white;
+      color: #0D9488;
+    }
+
+    /* Config Panel */
+    .config-panel {
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      background: white;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #F1F5F9;
+      height: 64px;
+      /* Consistent height */
+    }
+
+    .config-row:last-child {
+      border-bottom: none;
+    }
+
+    .config-label {
+      font-size: 15px;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    /* Slider Row Specifics */
+    .length-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      justify-content: flex-end;
+      padding-left: 24px;
+    }
+
+    .length-input {
+      width: 48px;
+      height: 32px;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      text-align: center;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 14px;
+      color: #334155;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    input[type=range] {
+      flex: 1;
+      height: 4px;
+      background: #E2E8F0;
+      border-radius: 2px;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #3B82F6;
+      border-radius: 50%;
+      border: 2px solid white;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    /* Toggles */
+    .switch {
+      width: 48px;
+      height: 26px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .switch.active {
+      background: #0D9488;
+    }
+
+    .switch-knob {
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch.active .switch-knob {
+      transform: translateX(22px);
+    }
+
+    /* Minimum Controls (Visual Only) */
+    .counter-control {
+      display: flex;
+      align-items: center;
+      background: #E2E8F0;
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .counter-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border: none;
+      border-radius: 6px;
+      cursor: not-allowed;
+      /* Disabled for visual match task */
+      color: #64748B;
+      font-size: 16px;
+      line-height: 1;
+      padding-bottom: 2px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .counter-val {
+      width: 32px;
+      text-align: center;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    /* Footer */
+    .history-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid transparent;
+      /* Fix flicker */
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .history-btn:hover {
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+
+    /* Helpers */
+    .text-teal-600 {
+      color: #0D9488;
+    }
+
+    .text-red-500 {
+      color: #EF4444;
+    }
+
+    .text-slate-800 {
+      color: #1E293B;
+    }
+
+    .masked-value {
+      filter: blur(4px);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .masked-value:hover {
+      filter: none;
+    }
+
+    /* Ensure history list looks good */
+    #history-container {
+      margin-top: 16px;
+      display: none;
+    }
+
+    /* Hidden by logic initially */
+  </style>
+</head>
+
+<body>
+  <onevault-layout active-page="generator">
+
+    <div class="generator-card">
+
+      <!-- Top Section: Segmented Toggle -->
+      <div class="segmented-control">
+        <div class="segment-btn active" id="tab-password">Password</div>
+        <div class="segment-btn" id="tab-username">Username</div>
+      </div>
+
+      <!-- Output Area -->
+      <div class="output-container">
+        <div class="output-box">
+          <div id="password-display" class="password-value">
+            <!-- JS Injected -->
+          </div>
+          <div class="action-stack">
+            <button class="action-btn" id="btn-gen" title="Regenerate">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                </path>
+              </svg>
+            </button>
+            <button class="action-btn" id="copy-btn" title="Copy to Clipboard">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z">
+                </path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Card -->
+      <div class="config-panel">
+
+        <!-- Length Row (Shared) -->
+        <div class="config-row" id="row-length">
+          <span class="config-label">Length</span>
+          <div class="length-controls">
+            <div class="length-input" id="length-val">16</div>
+            <input type="range" min="6" max="64" value="16" id="length-range">
+          </div>
+        </div>
+
+        <div id="password-controls">
+          <!-- A-Z -->
+          <div class="config-row">
+            <span class="config-label">A-Z</span>
+            <div class="switch active" id="sw-upper">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+
+          <!-- a-z -->
+          <div class="config-row">
+            <span class="config-label">a-z</span>
+            <div class="switch active" id="sw-lower">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+
+          <!-- 0-9 -->
+          <div class="config-row">
+            <span class="config-label">0-9</span>
+            <div class="switch active" id="sw-number">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+
+          <!-- Special -->
+          <div class="config-row">
+            <span class="config-label">!@#$%^&</span>
+            <div class="switch active" id="sw-symbols">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+
+          <!-- Minimum Controls (Visual Placeholder) -->
+          <div class="config-row">
+            <span class="config-label">Minimum number</span>
+            <div class="counter-control">
+              <button class="counter-btn">-</button>
+              <div class="counter-val">1</div>
+              <button class="counter-btn">+</button>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <span class="config-label">Minimum special</span>
+            <div class="counter-control">
+              <button class="counter-btn">-</button>
+              <div class="counter-val">1</div>
+              <button class="counter-btn">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Username Controls -->
+        <div id="username-controls" style="display:none">
+          <div class="config-row">
+            <span class="config-label">Style</span>
+            <div style="flex:1; justify-content:flex-end; display:flex">
+              <select id="user-style"
+                style="padding:6px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-family:'Inter'; font-size:14px; outline:none; cursor:pointer;">
+                <option value="CASUAL" selected>Casual</option>
+                <option value="PROFESSIONAL">Professional</option>
+                <option value="SIMPLE">Simple</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <span class="config-label">Numbers</span>
+            <div class="switch active" id="sw-user-numbers">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <span class="config-label">Symbols (_ or .)</span>
+            <div class="switch active" id="sw-user-symbols">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <span class="config-label">Capitalize</span>
+            <div class="switch active" id="sw-user-capitalize">
+              <div class="switch-knob"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Action -->
+      <button id="btn-history-toggle" class="history-btn">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Generation History
+        </div>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+
+      <!-- History List (Injected) -->
+      <div id="history-container" class="space-y-2 mt-4"></div>
+
+    </div>
+
+  </onevault-layout>
+</body>
+
+</html>
